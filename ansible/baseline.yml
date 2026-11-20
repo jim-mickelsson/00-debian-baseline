@@ -1,0 +1,20 @@
+# Baseline playbook
+
+- name: Debian Baseline
+  hosts: all                                                      # all hosts
+  become: true                                                    # admin privileges
+
+  tasks: 
+    - name: Install baseline packages                             # sudo apt-get update, sudo apt-get install -y unattended-upgrades
+      ansible.builtin.apt:
+        name:
+          - unattended-upgrades
+        state: present                                            # Should be installed
+        update_cache: true                                        # apt update
+        cache_valid_time: 3600                                    # Skip apt update if cache is <1h old.
+
+    - name: Keep unattended-upgrades running and enabled at boot  # systemctl enable --now unattended-upgrades
+      ansible.builtin.systemd_service:
+        name: unattended-upgrades
+        state: started
+        enabled: true
